@@ -1,13 +1,13 @@
-# Enterprise Agentic RAG (Scalable Pipeline)
+# BookLens — Agentic Book Q&A Platform
 
-A production-grade, enterprise-level RAG system built with **LangGraph**, **Portkey LLM Gateway**, and **Gemini Embeddings**. The system distinguishes between technical "True Data" and random "Noisy Data" using semantic re-ranking, history-aware planning, and NeMo Guardrails for input/output safety.
+A production-grade agentic RAG platform where users upload any book or PDF and ask natural-language questions, with answers grounded strictly in the uploaded content. Built with **LangGraph**, **Portkey LLM Gateway**, and **Gemini Embeddings**, using semantic re-ranking, history-aware planning, and NeMo Guardrails for input/output safety.
 
 ## Key Features
 
 - **Agentic Intelligence**: LangGraph for cyclic reasoning, multi-step planning, and conversation memory.
 - **Guardrails**: NeMo Guardrails gate blocks off-topic, jailbreak, and injection inputs before any retrieval.
 - **LLM Gateway**: Portkey routes all LLM calls with automatic fallback between primary and backup Groq keys.
-- **Enterprise Search**: Qdrant Cloud for high-performance vector search + FlashRank for local semantic reranking.
+- **Intelligent Search**: Qdrant Cloud for high-performance vector search + FlashRank for local semantic reranking.
 - **Gemini Embeddings**: Google `gemini-embedding-2-preview` (3072-dim) via `langchain-google-genai`.
 - **Local Document Parsing**: PDF, HTML, TXT, DOCX, PPTX parsed entirely on-device — no external OCR service.
 - **Observability**: Full trace nesting with **Pydantic Logfire** and **LangSmith** across every agent node.
@@ -167,4 +167,4 @@ streamlit run evals/app.py
 
 ---
 
-*Built for High-Scale Enterprise Document Intelligence.*
+*Built for Intelligent Book Understanding at Scale.*
