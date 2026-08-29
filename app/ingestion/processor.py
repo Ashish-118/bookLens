@@ -3,6 +3,7 @@ import sys
 import uuid
 import json
 import logfire
+from typing import Dict, Any, List, Optional
 
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
@@ -14,15 +15,24 @@ from app.ingestion.loaders.html import parse_html
 from app.ingestion.loaders.text import parse_text
 from app.ingestion.chunking.splitter import chunk_text
 
-logfire.configure(service_name="enterprise-ingestion-service")
+# Safely initialize Logfire — fallback to local mode if token is missing
+logfire_token = os.getenv("LOGFIRE_TOKEN", "").strip()
+if logfire_token:
+    try:
+        logfire.configure(service_name="math-ingestion-service", token=logfire_token)
+    except Exception:
+        logfire.configure(send_to_logfire=False)
+else:
+    logfire.configure(send_to_logfire=False)
 
-# Local folder where parsed + chunked JSON metadata is saved (replaces GCS processed bucket)
+# Local folder where parsed + chunked JSON metadata is saved
 PROCESSED_DATA_DIR = "processed_data"
 
-# Initialize Qdrant Client
+# Initialize Qdrant Client with compatibility flag
 qdrant_client = QdrantClient(
     url=settings.QDRANT_URL,
     api_key=settings.QDRANT_API_KEY,
+    check_compatibility=False,
 )
 
 
@@ -36,14 +46,15 @@ def save_processed_locally(data: dict, source_type: str, filename: str) -> str:
     return dest
 
 
-def process_file(file_path: str, filename: str, source_type: str):
+def process_file(file_path: str, filename: str, source_type: str = "math_book"):
     """Parse → chunk → save locally → embed → index in Qdrant."""
-    with logfire.span("Processing File", file=filename, source=source_type):
+    with logfire.span("Processing Math File", file=filename, source=source_type):
         try:
             # 1. Extract text based on file extension
             ext = filename.lower().rsplit(".", 1)[-1]
             if ext == "pdf":
-                full_text = parse_pdf(file_path)
+                res = parse_pdf(file_path)
+                full_text = res[0] if isinstance(res, tuple) else res
             elif ext in ("html", "htm"):
                 full_text = parse_html(file_path)
             elif ext == "txt":
@@ -89,6 +100,17 @@ def process_file(file_path: str, filename: str, source_type: str):
                     for chunk, vector in zip(chunks, embeddings)
                 ]
 
+                # Ensure collection exists before upsert
+                if not qdrant_client.collection_exists(settings.QDRANT_COLLECTION):
+                    dim = get_embedding_dim()
+                    qdrant_client.create_collection(
+                        collection_name=settings.QDRANT_COLLECTION,
+                        vectors_config=models.VectorParams(
+                            size=dim,
+                            distance=models.Distance.COSINE,
+                        ),
+                    )
+
                 qdrant_client.upsert(
                     collection_name=settings.QDRANT_COLLECTION,
                     points=points,
@@ -99,12 +121,14 @@ def process_file(file_path: str, filename: str, source_type: str):
             logfire.error(f"Failed to process {filename}: {e}")
 
 
-def process_directory(dir_path: str, source_type: str):
+def process_directory(dir_path: str, source_type: str = "math_book"):
     """Process every file in a directory."""
     with logfire.span("Scanning Directory", path=dir_path, source=source_type):
         files = [f for f in os.listdir(dir_path) if os.path.isfile(os.path.join(dir_path, f))]
         logfire.info(f"Found {len(files)} files in {dir_path}.")
         for filename in files:
+            if filename.startswith("."):
+                continue
             process_file(os.path.join(dir_path, filename), filename, source_type)
 
 
@@ -113,7 +137,7 @@ def run_universal_ingestion(base_dir: str, explicit_source_type: str = None, wip
     Scan base_dir, map sub-folders to source types, and ingest all documents.
     Pass --wipe to drop and recreate the Qdrant collection before ingestion.
     """
-    with logfire.span("Universal Ingestion Started", base_directory=base_dir):
+    with logfire.span("Universal Math Ingestion Started", base_directory=base_dir):
 
         # Wipe collection if requested
         if wipe:
@@ -138,22 +162,18 @@ def run_universal_ingestion(base_dir: str, explicit_source_type: str = None, wip
             )
 
         # Route to sub-folders or treat the whole dir as one source
+        if os.path.isfile(base_dir):
+            process_file(base_dir, os.path.basename(base_dir), explicit_source_type or "math_book")
+            return
+
         subdirs = [
             d for d in os.listdir(base_dir)
-            if os.path.isdir(os.path.join(base_dir, d))
+            if os.path.isdir(os.path.join(base_dir, d)) and not d.startswith(".")
         ]
 
         if not subdirs:
-            if explicit_source_type:
-                source_type = explicit_source_type
-            else:
-                base_name = os.path.basename(os.path.normpath(base_dir)).lower()
-                source_type = (
-                    "true" if "true" in base_name
-                    else "noisy" if "noisy" in base_name
-                    else "general"
-                )
-            logfire.info(f"No sub-folders found — processing '{base_dir}' as '{source_type}'.")
+            source_type = explicit_source_type or "math_book"
+            logfire.info(f"Processing '{base_dir}' as '{source_type}'.")
             process_directory(base_dir, source_type)
         else:
             for subdir in subdirs:
@@ -166,9 +186,6 @@ def run_universal_ingestion(base_dir: str, explicit_source_type: str = None, wip
 
 
 if __name__ == "__main__":
-    # Usage:
-    #   python -m app.ingestion.processor DATA --wipe
-    #   python -m app.ingestion.processor DATA/true_data true
     wipe_requested = "--wipe" in sys.argv
     clean_args = [a for a in sys.argv if a != "--wipe"]
 
@@ -180,4 +197,4 @@ if __name__ == "__main__":
         sys.exit(1)
 
     run_universal_ingestion(target_dir, explicit_source_type=explicit_type, wipe=wipe_requested)
-    logfire.info("Ingestion job completed.")
+    print("Math Ingestion job completed.")

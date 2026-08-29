@@ -1,4 +1,4 @@
-from typing import TypedDict, List, Annotated
+from typing import TypedDict, List, Annotated, Optional, Dict, Any
 import operator
 
 
@@ -11,3 +11,9 @@ class AgentState(TypedDict):
     plan: List[str]
     status: str
     final_answer: str
+    # Verification & SymPy Execution fields
+    sympy_code: Optional[str]
+    sympy_result: Optional[Dict[str, Any]]
+    critique: Optional[str]
+    retry_count: int
+    is_verified: bool

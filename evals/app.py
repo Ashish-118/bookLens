@@ -10,7 +10,14 @@ from dotenv import load_dotenv
 load_dotenv()
 
 import logfire
-logfire.configure(token=os.getenv("LOGFIRE_TOKEN"), service_name="evals")
+logfire_token = os.getenv("LOGFIRE_TOKEN", "").strip()
+if logfire_token:
+    try:
+        logfire.configure(token=logfire_token, service_name="evals")
+    except Exception:
+        logfire.configure(send_to_logfire=False)
+else:
+    logfire.configure(send_to_logfire=False)
 
 # ─────────────────────────────────────────────────────────────────────────────
 import asyncio
@@ -103,9 +110,9 @@ golden = st.session_state.golden
 # ─────────────────────────────────────────────────────────────────────────────
 # Header
 # ─────────────────────────────────────────────────────────────────────────────
-st.title("🧪 Enterprise RAG — Evaluation Suite")
+st.title("📐 Math BookLens — Evaluation Suite")
 st.caption(
-    "Step 1: Review ground truth → Step 2: Run live pipeline → Step 3: Score with RAGAS"
+    "Step 1: Review mathematical ground truth → Step 2: Run live pipeline → Step 3: Score with RAGAS"
 )
 st.divider()
 

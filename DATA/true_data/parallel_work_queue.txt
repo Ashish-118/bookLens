@@ -1,152 +1,57 @@
-FINE PARALLEL PROCESSING USING A WORK QUEUE
-================================================================================
+# ABSTRACT ALGEBRA, GROUP THEORY, AND RING THEORY
+# Reference Text for Math BookLens Grounded Knowledge Base
 
-In this example, you will run a Kubernetes Job that runs multiple parallel
-tasks as worker processes, each running as a separate Pod.
+## CHAPTER 1: GROUPS, SUBGROUPS, AND CYCLIC GROUPS
 
-In this example, as each pod is created, it picks up one unit of work
-from a task queue, processes it, and repeats until the end of the queue is reached.
+A Group (G, *) is a set G equipped with a binary operation * : G x G -> G satisfying:
+1. Associativity: (a * b) * c = a * (b * c) for all a, b, c in G.
+2. Identity Element: There exists an element e in G such that a * e = e * a = a for all a in G.
+3. Inverse Element: For each a in G, there exists a^(-1) in G such that a * a^(-1) = a^(-1) * a = e.
+If a * b = b * a for all a, b in G, the group is called an Abelian (Commutative) Group.
 
-OVERVIEW OF STEPS
---------------------------------------------------------------------------------
-1. Start a storage service to hold the work queue. (We will use Redis).
-2. Create a queue, and fill it with messages.
-3. Start a Job that works on tasks from the queue.
+Subgroups:
+A subset H of G is a Subgroup (denoted H <= G) if H is non-empty and closed under operation and inverses:
+for all a, b in H, a * b^(-1) in H (One-Step Subgroup Test).
 
-BEFORE YOU BEGIN
---------------------------------------------------------------------------------
-You need to have a Kubernetes cluster, and the kubectl command-line tool must
-be configured.
-
-You will need a container image registry (like Docker Hub) where you can upload 
-images to run in your cluster.
-
-Documentation Link: https://kubernetes.io/docs/tasks/job/fine-parallel-processing-work-queue/
-
---------------------------------------------------------------------------------
-STEP 1: STARTING REDIS
---------------------------------------------------------------------------------
-For this example, you will start a single instance of Redis.
-
-Run the following commands:
-
-    kubectl apply -f https://k8s.io/examples/application/job/redis/redis-pod.yaml
-    kubectl apply -f https://k8s.io/examples/application/job/redis/redis-service.yaml
-
---------------------------------------------------------------------------------
-STEP 2: FILLING THE QUEUE WITH TASKS
---------------------------------------------------------------------------------
-Start a temporary interactive pod for running the Redis CLI:
-
-    kubectl run -i --tty temp --image redis --command "/bin/sh"
-
-Once the prompt appears, connect to Redis and fill the queue (named "job2"):
-
-    redis-cli -h redis
-
-    # Inside the redis prompt:
-    rpush job2 "apple"
-    rpush job2 "banana"
-    rpush job2 "cherry"
-    rpush job2 "date"
-    rpush job2 "fig"
-    rpush job2 "grape"
-    rpush job2 "lemon"
-    rpush job2 "melon"
-    rpush job2 "orange"
-
-    # Check the list:
-    lrange job2 0 -1
-
---------------------------------------------------------------------------------
-STEP 3: CREATE A CONTAINER IMAGE
---------------------------------------------------------------------------------
-You need a Python worker program to read from the queue.
-
-Here is the worker script (worker.py):
-
-    #!/usr/bin/env python
-    import time
-    import rediswq
-
-    host="redis"
-    # Uncomment next two lines if you do not have Kube-DNS working.
-    # import os
-    # host = os.getenv("REDIS_SERVICE_HOST")
-
-    q = rediswq.RedisWQ(name="job2", host=host)
-    print("Worker with sessionID: " +  q.sessionID())
-    print("Initial queue state: empty=" + str(q.empty()))
-    while not q.empty():
-      item = q.lease(lease_secs=10, block=True, timeout=2) 
-      if item is not None:
-        itemstr = item.decode("utf-8")
-        print("Working on " + itemstr)
-        time.sleep(10) # Put your actual work here instead of sleep.
-        q.complete(item)
-      else:
-        print("Waiting for work")
-    print("Queue empty, exiting")
+Lagrange's Theorem:
+If G is a finite group and H is a subgroup of G, then the order of H divides the order of G:
+|G| = [G : H] * |H|
+where [G : H] is the index of H in G (number of distinct left cosets gH).
+Corollary: The order of any element g in G divides the order of the group |G|, and g^|G| = e.
 
 
-Build the image (requires Docker):
+## CHAPTER 2: NORMAL SUBGROUPS, QUOTIENT GROUPS, AND HOMOMORPHISMS
 
-    docker build -t job-wq-2 .
+Normal Subgroup:
+A subgroup N <= G is Normal (denoted N triangleleft G) if g * N * g^(-1) = N for all g in G.
+Equivalently, the left cosets and right cosets coincide: gN = Ng for all g in G.
 
-Push the image to your registry (replace <username> with your Hub username):
+Quotient Group (Factor Group):
+If N triangleleft G, the set of cosets G/N = {gN : g in G} forms a group under the operation:
+(aN) * (bN) = (ab)N
+The order of the quotient group is |G/N| = |G| / |N|.
 
-    docker tag job-wq-2 <username>/job-wq-2
-    docker push <username>/job-wq-2
+Group Homomorphism:
+A map phi: G -> H between groups is a Homomorphism if:
+phi(a * b) = phi(a) * phi(b) for all a, b in G.
+- Kernel of phi: ker(phi) = {g in G : phi(g) = e_H}. The kernel is always a normal subgroup of G (ker(phi) triangleleft G).
+- Image of phi: im(phi) = {phi(g) : g in G} <= H.
 
---------------------------------------------------------------------------------
-STEP 4: DEFINING A JOB
---------------------------------------------------------------------------------
-Here is the manifest for the Job (job.yaml). 
-Note: Replace "gcr.io/myproject" with your image registry path.
+First Isomorphism Theorem for Groups:
+Let phi: G -> H be a group homomorphism. Then:
+G / ker(phi) cong im(phi)
+(The quotient group G / ker(phi) is isomorphic to the image of phi).
 
-    apiVersion: batch/v1
-    kind: Job
-    metadata:
-      name: job-wq-2
-    spec:
-      parallelism: 2
-      template:
-        metadata:
-          name: job-wq-2
-        spec:
-          containers:
-          - name: c
-            image: gcr.io/myproject/job-wq-2
-          restartPolicy: OnFailure
 
-Note on Parallelism:
-In this example, each pod works on several items from the queue and then exits. 
-Workers signal the queue is empty by exiting with success.
+## CHAPTER 3: RINGS, FIELDS, AND POLYNOMIAL RINGS
 
---------------------------------------------------------------------------------
-STEP 5: RUNNING THE JOB
---------------------------------------------------------------------------------
-Run the Job:
+A Ring (R, +, *) is an abelian group under addition + with an associative multiplication * that distributes over addition.
+- A Ring with Unity has a multiplicative identity 1_R != 0.
+- An Integral Domain is a commutative ring with unity and no zero divisors (ab = 0 implies a = 0 or b = 0).
+- A Field F is a commutative ring with unity in which every non-zero element has a multiplicative inverse. Examples: Q, R, C, and finite fields F_p = Z/pZ for prime p.
 
-    kubectl apply -f ./job.yaml
-
-Check on the Job:
-
-    kubectl describe jobs/job-wq-2
-
-Wait for the Job to succeed:
-
-    kubectl wait --for=condition=complete --timeout=300s job/job-wq-2
-
-Check logs to see the work being done:
-
-    kubectl logs pods/job-wq-2-xxxxx
-
---------------------------------------------------------------------------------
-ALTERNATIVES
---------------------------------------------------------------------------------
-If you have a continuous stream of background processing work to run, consider 
-running your background workers with a ReplicaSet instead.
-
-Consider using a background processing library such as Resque:
-https://github.com/resque/resque
+Ideals and Quotient Rings:
+A subring I of R is an Ideal (denoted I triangleleft R) if for all r in R and x in I, r*x in I and x*r in I.
+First Isomorphism Theorem for Rings:
+If psi: R -> S is a ring homomorphism, then R / ker(psi) cong im(psi).
+Maximal Ideals and Fields: An ideal M in a commutative ring with unity R is a Maximal Ideal if and only if R/M is a Field.

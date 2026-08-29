@@ -1,0 +1,110 @@
+# LINEAR ALGEBRA, SPECTRAL THEORY, AND MATRIX DECOMPOSITIONS
+# Reference Text for Math BookLens Grounded Knowledge Base
+
+## CHAPTER 1: VECTOR SPACES, LINEAR INDEPENDENCE, AND BASES
+
+A vector space V over a field F (typically the real numbers R or complex numbers C) is a set equipped with vector addition and scalar multiplication satisfying the eight fundamental vector space axioms: associativity, commutativity, additive identity (zero vector 0), additive inverses, distributivity of scalar multiplication over vector addition, distributivity of scalar multiplication over field addition, compatibility of scalar multiplication, and scalar identity (1v = v).
+
+A set of vectors {v_1, v_2, ..., v_k} in V is linearly independent if the only scalars c_1, c_2, ..., c_k satisfying the equation:
+c_1 * v_1 + c_2 * v_2 + ... + c_k * v_k = 0
+are the trivial coefficients c_1 = c_2 = ... = c_k = 0.
+If non-zero scalars exist such that the linear combination equals zero, the vectors are linearly dependent.
+
+A set of vectors B = {b_1, b_2, ..., b_n} forms a Basis of V if:
+1. B is linearly independent.
+2. The span of B equals V, denoted span(B) = V.
+The Dimension of V, dim(V), is defined as the unique cardinality of any basis for V. By the Steinitz Exchange Lemma, every basis of a finite-dimensional vector space has the exact same number of vectors.
+
+The Fundamental Subspaces of an m x n Matrix A:
+1. Column Space Col(A) = Range(A) = {y in R^m : y = Ax for some x in R^n}, dim(Col(A)) = r (rank).
+2. Null Space Null(A) = Kernel(A) = {x in R^n : Ax = 0}, dim(Null(A)) = n - r (nullity).
+3. Row Space Row(A) = Col(A^T) = {x in R^n : x = A^T y for some y in R^m}, dim(Row(A)) = r.
+4. Left Null Space Null(A^T) = {y in R^m : A^T y = 0}, dim(Null(A^T)) = m - r.
+
+The Rank-Nullity Theorem:
+For any linear map T: V -> W represented by an m x n matrix A:
+dim(Domain) = dim(Kernel(T)) + dim(Range(T))
+n = nullity(A) + rank(A)
+
+
+## CHAPTER 2: EIGENVALUES, EIGENVECTORS, AND DIAGONALIZATION
+
+For an n x n square matrix A, a non-zero vector x in C^n is an Eigenvector of A with corresponding Eigenvalue lambda in C if:
+A * x = lambda * x
+This can be rewritten as:
+(A - lambda * I) * x = 0
+
+Since x is non-zero, the operator (A - lambda * I) must be singular (non-invertible). Therefore, lambda is an eigenvalue if and only if it satisfies the Characteristic Equation:
+det(A - lambda * I) = 0
+
+The characteristic polynomial p(lambda) = det(A - lambda * I) is a degree-n polynomial with n roots in C (by the Fundamental Theorem of Algebra), counted with algebraic multiplicity.
+
+Algebraic vs Geometric Multiplicity:
+- Algebraic Multiplicity (AM) of lambda: The multiplicity of lambda as a root of det(A - lambda * I) = 0.
+- Geometric Multiplicity (GM) of lambda: The dimension of the eigenspace E_lambda = Null(A - lambda * I), i.e., the maximum number of linearly independent eigenvectors associated with lambda.
+Theorem: For every eigenvalue lambda, 1 <= GM(lambda) <= AM(lambda).
+
+Diagonalizability Theorem:
+An n x n matrix A is diagonalizable (A = P * D * P^(-1) for diagonal D and invertible P) if and only if the sum of geometric multiplicities equals n, which holds if and only if GM(lambda) = AM(lambda) for all distinct eigenvalues of A. In particular, if A has n distinct eigenvalues, A is guaranteed to be diagonalizable.
+
+
+## CHAPTER 3: THE SPECTRAL THEOREM FOR SYMMETRIC REAL MATRICES
+
+Theorem (The Spectral Theorem for Real Symmetric Matrices):
+Let A be an n x n real symmetric matrix (A = A^T). Then:
+1. All eigenvalues of A are real numbers (lambda_i in R).
+2. Eigenvectors corresponding to distinct eigenvalues are mutually orthogonal.
+3. There exists an orthonormal basis of R^n consisting of eigenvectors of A.
+4. A is orthogonally diagonalizable:
+   A = Q * Lambda * Q^T
+   where Q is an orthogonal matrix (Q^T * Q = Q * Q^T = I) whose columns are orthonormal eigenvectors of A, and Lambda is a diagonal matrix containing the real eigenvalues lambda_1, lambda_2, ..., lambda_n.
+
+Proof that Eigenvalues of Symmetric Real Matrices are Real:
+Let A be real symmetric, Ax = lambda * x with x != 0.
+Consider the inner product <Ax, x> in C^n using conjugate transpose:
+x^* (A x) = x^* (lambda x) = lambda * (x^* x) = lambda * ||x||^2
+On the other hand:
+(x^* A) x = (A^T x)^* x = (A x)^* x = (lambda x)^* x = bar(lambda) * (x^* x) = bar(lambda) * ||x||^2
+Since ||x||^2 > 0:
+lambda * ||x||^2 = bar(lambda) * ||x||^2  =>  lambda = bar(lambda)
+Thus, lambda equals its complex conjugate, proving lambda is real.
+
+Spectral Decomposition Form:
+A = sum_{i=1}^n lambda_i * q_i * q_i^T
+where q_i are the orthonormal column vectors of Q. Each term q_i * q_i^T is a rank-1 orthogonal projection matrix onto the 1-dimensional subspace spanned by q_i.
+
+
+## CHAPTER 4: SINGULAR VALUE DECOMPOSITION (SVD)
+
+The Singular Value Decomposition generalises diagonalization to arbitrary m x n rectangular matrices.
+Theorem (SVD Theorem):
+Any real m x n matrix A can be factored into:
+A = U * Sigma * V^T
+where:
+- U is an m x m orthogonal matrix whose columns are the left singular vectors (orthonormal eigenvectors of A * A^T).
+- Sigma is an m x n diagonal matrix with non-negative real numbers sigma_1 >= sigma_2 >= ... >= sigma_r > 0 along the diagonal (called singular values), where r = rank(A).
+- V is an n x n orthogonal matrix whose columns are the right singular vectors (orthonormal eigenvectors of A^T * A).
+
+Properties of SVD:
+1. The singular values sigma_i are the square roots of the non-zero eigenvalues of A^T * A:
+   sigma_i = sqrt(lambda_i(A^T * A))
+2. Condition number: kappa(A) = sigma_max / sigma_min measures matrix inversion sensitivity.
+3. Low-Rank Approximation (Eckart-Young-Mirsky Theorem):
+   The best rank-k approximation A_k to A minimizing the Frobenius norm ||A - A_k||_F or spectral norm ||A - A_k||_2 is:
+   A_k = sum_{i=1}^k sigma_i * u_i * v_i^T
+
+
+## CHAPTER 5: POSITIVE DEFINITE MATRICES AND CHOLESKY FACTORIZATION
+
+A real symmetric n x n matrix A is Positive Definite (denoted A > 0) if for all non-zero vectors x in R^n:
+x^T * A * x > 0
+
+Equivalent Conditions for Positive Definiteness:
+1. All eigenvalues of A are strictly positive: lambda_i > 0 for all i = 1, ..., n.
+2. All leading principal minors are strictly positive (Sylvester's Criterion): det(A_k) > 0 for k = 1, ..., n.
+3. There exists a unique lower triangular matrix L with strictly positive diagonal entries such that:
+   A = L * L^T (Cholesky Factorization).
+4. x^T * A * y defines a valid inner product <x, y>_A on R^n.
+
+If x^T * A * x >= 0 for all x, A is Positive Semi-Definite (A >= 0), which is equivalent to lambda_i >= 0 for all i.
+The Gram matrix G = X^T * X for any real matrix X is always positive semi-definite, and strictly positive definite if and only if X has full column rank.

@@ -1,0 +1,119 @@
+# PROBABILITY THEORY, STATISTICAL INFERENCE, AND BAYESIAN ANALYSIS
+# Reference Text for Math BookLens Grounded Knowledge Base
+
+## CHAPTER 1: AXIOMS OF PROBABILITY AND CONDITIONAL PROBABILITY
+
+Let Omega be the Sample Space of all possible outcomes, and F be a sigma-algebra of events on Omega.
+Kolmogorov Axioms of Probability:
+1. Non-negativity: P(A) >= 0 for every event A in F.
+2. Unit Measure: P(Omega) = 1.
+3. Countable Additivity: For any countable sequence of pairwise disjoint events A_1, A_2, A_3, ... (where A_i cap A_j = emptyset for i != j):
+   P(bigcup_{i=1}^infty A_i) = sum_{i=1}^infty P(A_i).
+
+Conditional Probability:
+For any two events A and B with P(B) > 0, the conditional probability of A given B is:
+P(A | B) = P(A cap B) / P(B)
+
+Multiplication Rule:
+P(A cap B) = P(A | B) * P(B) = P(B | A) * P(A)
+
+Law of Total Probability:
+Let {B_1, B_2, ..., B_n} form a partition of Omega (mutually exclusive and exhaustive, sum P(B_i) = 1).
+Then for any event A:
+P(A) = sum_{i=1}^n P(A cap B_i) = sum_{i=1}^n P(A | B_i) * P(B_i)
+
+Bayes' Theorem:
+For any partition {B_1, ..., B_n} and event A with P(A) > 0:
+P(B_k | A) = [ P(A | B_k) * P(B_k) ] / [ sum_{i=1}^n P(A | B_i) * P(B_i) ]
+where:
+- P(B_k) is the Prior Probability of hypothesis B_k.
+- P(A | B_k) is the Likelihood of observing evidence A under hypothesis B_k.
+- P(A) is the Marginal Likelihood (Evidence).
+- P(B_k | A) is the Posterior Probability of B_k given evidence A.
+
+
+## CHAPTER 2: RANDOM VARIABLES, EXPECTATION, AND MOMENTS
+
+A Random Variable X is a measurable function X: Omega -> R.
+
+Expectation (Expected Value):
+- Discrete: E[X] = sum_{x} x * P(X = x)
+- Continuous (with PDF f_X(x)): E[X] = int_{-infty}^{infty} x * f_X(x) dx
+
+Properties of Expectation:
+1. Linearity of Expectation (holds for any random variables, even if dependent):
+   E[a * X + b * Y + c] = a * E[X] + b * E[Y] + c
+2. Monotonicity: If X <= Y almost surely, then E[X] <= E[Y].
+
+Variance and Standard Deviation:
+The Variance of X, Var(X) = sigma^2, measures the dispersion around the mean mu = E[X]:
+Var(X) = E[(X - E[X])^2] = E[X^2] - (E[X])^2
+Properties of Variance:
+- Var(a * X + b) = a^2 * Var(X)
+- If X and Y are independent: Var(X + Y) = Var(X) + Var(Y).
+
+Covariance and Correlation:
+Cov(X, Y) = E[(X - E[X]) * (Y - E[Y])] = E[X * Y] - E[X] * E[Y]
+Pearson Correlation Coefficient:
+rho_{X, Y} = Cov(X, Y) / (sigma_X * sigma_Y), where -1 <= rho_{X, Y} <= 1.
+If X and Y are independent, Cov(X, Y) = 0 (uncorrelated). However, zero covariance does not imply independence (unless X and Y are jointly Gaussian).
+
+
+## CHAPTER 3: FUNDAMENTAL PROBABILITY DISTRIBUTIONS
+
+1. Gaussian (Normal) Distribution N(mu, sigma^2):
+   f(x) = (1 / (sigma * sqrt(2 * pi))) * exp( - (x - mu)^2 / (2 * sigma^2) )
+   - E[X] = mu, Var(X) = sigma^2.
+   - Standard Normal Z = (X - mu) / sigma ~ N(0, 1).
+   - Maximum Entropy distribution for a given mean and variance.
+
+2. Bernoulli & Binomial Distribution Bin(n, p):
+   P(X = k) = (n choose k) * p^k * (1 - p)^(n - k) for k = 0, 1, ..., n.
+   - E[X] = n * p, Var(X) = n * p * (1 - p).
+
+3. Poisson Distribution Poisson(lambda):
+   P(X = k) = (lambda^k * exp(-lambda)) / k! for k = 0, 1, 2, ...
+   - E[X] = lambda, Var(X) = lambda.
+   - Represents the number of events occurring in a fixed interval under memoryless arrival.
+
+4. Exponential Distribution Exp(lambda):
+   f(x) = lambda * exp(-lambda * x) for x >= 0.
+   - E[X] = 1 / lambda, Var(X) = 1 / lambda^2.
+   - Unique continuous distribution possessing the Memoryless Property: P(X > s + t | X > s) = P(X > t).
+
+
+## CHAPTER 4: LIMIT THEOREMS OF PROBABILITY
+
+Markov's Inequality:
+For any non-negative random variable X >= 0 and any constant a > 0:
+P(X >= a) <= E[X] / a
+
+Chebyshev's Inequality:
+For any random variable X with mean mu and finite variance sigma^2, and any k > 0:
+P(|X - mu| >= k * sigma) <= 1 / k^2
+
+Strong Law of Large Numbers (SLLN):
+Let X_1, X_2, ... be i.i.d. random variables with finite expectation E[X_i] = mu.
+The sample average S_n = (1/n) * sum_{i=1}^n X_i converges almost surely to mu as n -> infty:
+P( lim_{n -> infty} S_n = mu ) = 1.
+
+The Central Limit Theorem (CLT):
+Let X_1, X_2, ... be i.i.d. random variables with mean mu and finite variance sigma^2 > 0.
+Let Z_n = (sum_{i=1}^n X_i - n * mu) / (sigma * sqrt(n)) = sqrt(n) * (S_n - mu) / sigma.
+Then Z_n converges in distribution to the standard normal distribution N(0, 1) as n -> infty:
+lim_{n -> infty} P(Z_n <= z) = Phi(z) = int_{-infty}^z (1 / sqrt(2 * pi)) * exp(-t^2 / 2) dt.
+
+
+## CHAPTER 5: MAXIMUM LIKELIHOOD ESTIMATION (MLE) AND INFORMATION THEORY
+
+Let X_1, ..., X_n be i.i.d. samples from a distribution with density f(x; theta) parameterized by vector theta.
+Likelihood Function: L(theta) = prod_{i=1}^n f(X_i; theta).
+Log-Likelihood Function: ell(theta) = ln L(theta) = sum_{i=1}^n ln f(X_i; theta).
+Maximum Likelihood Estimator (MLE):
+theta_hat_{MLE} = argmax_{theta} ell(theta) = argzero_{theta} nabla_theta ell(theta).
+
+Information Theory Foundations:
+1. Shannon Entropy: H(X) = - sum_{x} P(x) * log_2 P(x). Measures the expected uncertainty / information content.
+2. Kullback-Leibler (KL) Divergence (Relative Entropy):
+   D_{KL}(P || Q) = sum_{x} P(x) * log( P(x) / Q(x) ) >= 0 (Gibbs' Inequality, equals 0 iff P = Q).
+   Minimizing KL divergence between empirical data distribution and parametric model is mathematically equivalent to Maximum Likelihood Estimation.

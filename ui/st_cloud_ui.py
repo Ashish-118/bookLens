@@ -6,23 +6,29 @@ import uuid
 import logfire
 
 
-# Initialize Logfire
+# Initialize Logfire safely
 try:
-    logfire.configure(token=st.secrets.get("LOGFIRE_TOKEN", os.getenv("LOGFIRE_TOKEN")))
-    logfire.instrument_requests()   # propagates trace context to the FastAPI backend
-    LOGFIRE_STATUS = "Connected & Tracing"
+    token = st.secrets.get("LOGFIRE_TOKEN", os.getenv("LOGFIRE_TOKEN", "")).strip()
+    if token:
+        logfire.configure(token=token, service_name="math-booklens-ui")
+        logfire.instrument_requests()
+        LOGFIRE_STATUS = "Connected & Tracing"
+    else:
+        logfire.configure(send_to_logfire=False)
+        LOGFIRE_STATUS = "Local Mode (No Token)"
 except Exception:
-    LOGFIRE_STATUS = "Standby (No Token)"
+    logfire.configure(send_to_logfire=False)
+    LOGFIRE_STATUS = "Standby (Local Mode)"
 
 # --- PAGE CONFIG ---
 st.set_page_config(
-    page_title="Enterprise Agentic RAG",
-    page_icon="🤖",
+    page_title="Math BookLens • AI Reasoning Assistant",
+    page_icon="📐",
     layout="wide",
 )
 
 # --- AVATARS ---
-AI_AVATAR = "🤖"
+AI_AVATAR = "📐"
 USER_AVATAR = "👤"
 
 # --- SESSION MANAGEMENT ---
