@@ -138,8 +138,55 @@ html_content = f"""
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+        }}
+
+        body, input, button, textarea, select {{
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-font-smoothing: antialiased;
+        }}
+
+        /* Guarantee KaTeX uses its native font metrics and box sizing */
+        .katex, .katex * {{
+            font-family: KaTeX_Main, KaTeX_Math, KaTeX_Size1, KaTeX_Size2, KaTeX_Size3, KaTeX_Size4, 'Times New Roman', serif !important;
+            box-sizing: content-box !important;
+            line-height: 1.2 !important;
+        }}
+
+        /* Completely prevent duplicate MathML ghost rendering */
+        .katex-mathml {{
+            display: none !important;
+            visibility: hidden !important;
+            height: 0 !important;
+            width: 0 !important;
+            overflow: hidden !important;
+            position: absolute !important;
+            clip: rect(1px, 1px, 1px, 1px) !important;
+        }}
+
+        .katex-display {{
+            margin: 16px 0 !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            text-align: center !important;
+        }}
+
+        .math-content {{
+            font-size: 0.94rem;
+            line-height: 1.7;
+            color: #1E1F2B;
+        }}
+
+        .math-content p {{
+            margin-bottom: 12px;
+        }}
+
+        .math-content ul, .math-content ol {{
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }}
+
+        .math-content li {{
+            margin-bottom: 4px;
         }}
 
         body {{
@@ -958,9 +1005,6 @@ html_content = f"""
                     <div class="input-icon-btn" title="Formula LaTeX Mode">
                         <span style="font-family:serif; font-style:italic; font-weight:700;">fx</span>
                     </div>
-                    <div class="input-icon-btn" title="Voice Input">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-                    </div>
                     <input type="text" id="chatInput" class="chat-input-field" placeholder="Ask any mathematical proof, theorem, derivation, or formula..." onkeypress="handleKeyPress(event)">
                     <button class="send-btn" onclick="sendMessage()">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
@@ -1084,6 +1128,7 @@ html_content = f"""
                             {{left: '$$', right: '$$', display: true}},
                             {{left: '$', right: '$', display: false}}
                         ],
+                        ignoredClasses: ["katex", "katex-display", "katex-html", "katex-mathml", "math-content"],
                         throwOnError: false
                     }});
                 }} catch (e) {{
@@ -1135,7 +1180,7 @@ html_content = f"""
                 try {{
                     if (window.katex && typeof window.katex.renderToString === 'function') {{
                         rendered = '<div class="katex-display" style="margin: 14px 0; overflow-x: auto; text-align: center;">' + 
-                                   window.katex.renderToString(cleanMath, {{ displayMode: true, throwOnError: false }}) + 
+                                   window.katex.renderToString(cleanMath, {{ displayMode: true, throwOnError: false, output: 'html' }}) + 
                                    '</div>';
                     }} else {{
                         rendered = '$$' + cleanMath + '$$';
@@ -1155,7 +1200,7 @@ html_content = f"""
                 var rendered = "";
                 try {{
                     if (window.katex && typeof window.katex.renderToString === 'function') {{
-                        rendered = window.katex.renderToString(cleanMath, {{ displayMode: false, throwOnError: false }});
+                        rendered = window.katex.renderToString(cleanMath, {{ displayMode: false, throwOnError: false, output: 'html' }});
                     }} else {{
                         rendered = '$' + cleanMath + '$';
                     }}
