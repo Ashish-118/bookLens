@@ -737,26 +737,79 @@ html_content = f"""
             font-weight: 500;
         }}
 
-        /* Clean Citation Chips */
-        .citation-chip {{
+        /* --- ELEGANT GROUNDED CITATIONS BOX --- */
+        .citations-section {{
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #F1F1F5;
+        }}
+
+        .citations-label {{
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #8E8EA0;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }}
+
+        .citations-grid {{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }}
+
+        .citation-card {{
             display: inline-flex;
             align-items: center;
+            gap: 8px;
+            background: #F8F7FF;
+            border: 1px solid #E4E1FC;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.76rem;
+            color: #4C1D95;
+            transition: all 0.15s ease;
+            cursor: default;
+        }}
+
+        .citation-card:hover {{
+            background: #EDE9FE;
+            border-color: #C4B5FD;
+            box-shadow: 0 2px 6px rgba(109, 40, 217, 0.08);
+            transform: translateY(-1px);
+        }}
+
+        .citation-card-icon {{
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+        }}
+
+        .citation-card-title {{
+            font-weight: 600;
+            color: #312E81;
+        }}
+
+        .citation-card-meta {{
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
             background: #EDE9FE;
             border: 1px solid #DDD6FE;
             color: #6D28D9;
-            font-size: 0.74rem;
+            font-size: 0.68rem;
             font-weight: 600;
-            padding: 5px 12px;
-            border-radius: 6px;
-            margin-right: 8px;
-            margin-top: 6px;
-            cursor: pointer;
-            transition: all 0.15s;
+            padding: 2px 8px;
+            border-radius: 10px;
         }}
 
-        .citation-chip:hover {{
+        .citation-card:hover .citation-card-meta {{
             background: #DDD6FE;
-            transform: translateY(-1px);
+            color: #5B21B6;
         }}
 
         /* --- MINIMALIST SINGLE-STAGE LIVE INDICATOR --- */
@@ -921,34 +974,6 @@ html_content = f"""
                 <span class="tag-sub">Abbott</span>
             </div>
         </div>
-
-        <!-- SYSTEM DIAGNOSTICS CARD -->
-        <div class="system-diag-card">
-            <div class="diag-header">
-                <span>System Health & Engine</span>
-                <span class="live-dot" title="100% Operational"></span>
-            </div>
-            <div class="diag-line">
-                <span>LLM Engine:</span>
-                <b>Llama 3.3 70B</b>
-            </div>
-            <div class="diag-line">
-                <span>Guardrails:</span>
-                <b>NeMo Active 🛡️</b>
-            </div>
-            <div class="diag-line">
-                <span>CAS Kernel:</span>
-                <b>SymPy 1.13 ✅</b>
-            </div>
-            <div class="diag-line">
-                <span>Vector Store:</span>
-                <b>Qdrant (768d)</b>
-            </div>
-            <button class="engine-btn" onclick="window.open('{backend_url}/docs', '_blank')">
-                <span>FastAPI Docs</span>
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            </button>
-        </div>
     </div>
 
     <!-- CONTENT AREA (COLUMNS 2 & 3) -->
@@ -1002,9 +1027,6 @@ html_content = f"""
 
                 <!-- BOTTOM INPUT BAR -->
                 <div class="chat-input-bar">
-                    <div class="input-icon-btn" title="Formula LaTeX Mode">
-                        <span style="font-family:serif; font-style:italic; font-weight:700;">fx</span>
-                    </div>
                     <input type="text" id="chatInput" class="chat-input-field" placeholder="Ask any mathematical proof, theorem, derivation, or formula..." onkeypress="handleKeyPress(event)">
                     <button class="send-btn" onclick="sendMessage()">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
@@ -1251,6 +1273,85 @@ html_content = f"""
         return text.replace(/[&<>"']/g, function(m) {{ return map[m]; }});
     }}
 
+    function formatCitationCards(sources) {{
+        if (!sources || !sources.length) return "";
+
+        var bookMap = {{
+            "01_linear_algebra_and_matrix_analysis": {{ title: "Linear Algebra Done Right", author: "Axler", icon: "📐" }},
+            "02_multivariable_calculus_and_optimization": {{ title: "Calculus: Early Transcendentals", author: "Stewart", icon: "∫" }},
+            "03_probability_statistics_and_bayesian_inference": {{ title: "Introduction to Probability", author: "Bertsekas", icon: "🎲" }},
+            "04_discrete_mathematics_and_graph_theory": {{ title: "Discrete Mathematics", author: "Rosen", icon: "🕸️" }},
+            "05_real_analysis_metric_spaces_and_proofs": {{ title: "Understanding Analysis", author: "Abbott", icon: "ℝ" }}
+        }};
+
+        var grouped = {{}};
+        for (var i = 0; i < sources.length; i++) {{
+            var raw = sources[i];
+            if (!raw) continue;
+            var firstLine = raw.split(String.fromCharCode(10))[0] || "";
+            
+            var match = firstLine.match(/\\[(.*?)\\s*\\|\\s*(.*?)\\]/);
+            var rawKey = "";
+            var pageStr = "p. 1";
+            if (match) {{
+                rawKey = match[1].trim();
+                pageStr = match[2].trim();
+            }} else {{
+                rawKey = firstLine.replace(/[\\[\\]]/g, '').trim();
+            }}
+
+            var cleanKey = rawKey.split("/").pop().replace(/\\.txt$/i, '').trim();
+            if (!grouped[cleanKey]) {{
+                grouped[cleanKey] = {{
+                    key: cleanKey,
+                    pages: [],
+                    count: 0,
+                    excerpts: []
+                }};
+            }}
+            
+            grouped[cleanKey].count++;
+            if (pageStr && grouped[cleanKey].pages.indexOf(pageStr) === -1) {{
+                grouped[cleanKey].pages.push(pageStr);
+            }}
+            var snippet = raw.substring(0, 300).trim();
+            grouped[cleanKey].excerpts.push(snippet);
+        }}
+
+        var groupKeys = Object.keys(grouped);
+        if (!groupKeys.length) return "";
+
+        var cardsHtml = '<div class="citations-section">';
+        cardsHtml += '<div class="citations-label">📚 Verified Textbook Sources</div>';
+        cardsHtml += '<div class="citations-grid">';
+
+        for (var j = 0; j < groupKeys.length; j++) {{
+            var g = grouped[groupKeys[j]];
+            var info = bookMap[g.key];
+            if (!info) {{
+                var cleanTitle = g.key.replace(/^[0-9]+_/, '').split('_').join(' ');
+                cleanTitle = cleanTitle.charAt(0).toUpperCase() + cleanTitle.slice(1);
+                info = {{ title: cleanTitle, author: "Reference", icon: "📖" }};
+            }}
+
+            var pageLabel = g.pages.join(', ');
+            if (!pageLabel) pageLabel = "p. 1";
+            pageLabel = pageLabel.replace(/\\bp\\.\\s*/g, 'Page ').replace(/\\bpp\\.\\s*/g, 'Pages ');
+
+            var countBadge = g.count > 1 ? (' • ' + g.count + ' sections cited') : '';
+            var tooltipText = escapeHtml(g.excerpts.join(String.fromCharCode(10) + '---' + String.fromCharCode(10)));
+
+            cardsHtml += '<div class="citation-card" title="' + tooltipText + '">';
+            cardsHtml += '<span class="citation-card-icon">' + info.icon + '</span>';
+            cardsHtml += '<span class="citation-card-title">' + escapeHtml(info.title) + '</span>';
+            cardsHtml += '<span class="citation-card-meta">' + escapeHtml(pageLabel) + countBadge + '</span>';
+            cardsHtml += '</div>';
+        }}
+
+        cardsHtml += '</div></div>';
+        return cardsHtml;
+    }}
+
     var isGenerating = false;
 
     async function sendMessage() {{
@@ -1352,17 +1453,8 @@ html_content = f"""
                                 `;
                             }}
 
-                            // Clean Citations
-                            var citationsHtml = "";
-                            if (msg.sources && msg.sources.length > 0) {{
-                                citationsHtml = '<div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid #F0F0F5; display: flex; flex-wrap: wrap; gap: 6px;">';
-                                for (var k = 0; k < Math.min(msg.sources.length, 3); k++) {{
-                                    var rawSrc = msg.sources[k];
-                                    var srcHeader = rawSrc.split("\\n")[0] || `Math Source #${{k+1}}`;
-                                    citationsHtml += `<span class="citation-chip" title="${{escapeHtml(rawSrc.substring(0, 300))}}">📑 ${{escapeHtml(srcHeader)}}</span>`;
-                                }}
-                                citationsHtml += '</div>';
-                            }}
+                            // Clean Deduplicated Grounded Citations
+                            var citationsHtml = formatCitationCards(msg.sources);
 
                             var incomingHtml = `
                                 <div class="msg-group msg-incoming">
